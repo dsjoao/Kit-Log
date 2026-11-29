@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD 20)
 add_executable(rl_run
 							src/Data.cpp
 							src/Kruskal.cpp
-							src/main.cpp
+							src/test.cpp
 							src/rl.cpp
 							src/BnBRL.cpp
 							)
