@@ -89,6 +89,7 @@ int BnB::solve(std::queue<Node> &tree) {
     auto node = tree.front();
     tree.pop();
 
+    if(node.LB > UP) continue;
 
     if (node.feasible)
     {
@@ -134,7 +135,7 @@ int BnB::solve(std::stack<Node> &tree)
 
     if (node.feasible)
     {
-        //std::cout << node.LB << endl;
+
       if (node.LB < UP)
       {
           UP = node.LB;
@@ -161,7 +162,7 @@ int BnB::solve(std::stack<Node> &tree)
   return UP;
 }
 
-// change method for BBS
+
 int BnB::solve(std::priority_queue<Node> &tree) {
   Node root;
   updateNode(&root);
@@ -172,6 +173,8 @@ int BnB::solve(std::priority_queue<Node> &tree) {
   while (!tree.empty()) {
     auto node = tree.top();
     tree.pop();
+
+    if(node.LB > UP) continue;
 
     if (node.feasible) {
       if (node.LB < UP)
