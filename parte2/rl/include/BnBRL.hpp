@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Data.hpp"
-#include "Kruskal.hpp"
 #include "rl.hpp"
 #include <queue>
 #include <stack>
