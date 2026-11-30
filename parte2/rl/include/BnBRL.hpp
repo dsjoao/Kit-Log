@@ -2,6 +2,7 @@
 
 #include "Data.hpp"
 #include "Kruskal.hpp"
+#include "rl.hpp"
 #include <queue>
 #include <stack>
 #include <utility>
@@ -11,7 +12,7 @@
 struct Node
 	{
 		std::vector<std::pair<int, int>> excluded_arcs;
-		std::vector<std::vector<int>> subtours;
+		std::map<int,std::vector<int>> degrees;
 
 		double LB;
 		int choosen;
@@ -29,12 +30,13 @@ class BnBRL
     public:
 
 	double **cost;
+	double heuristic;
 	int dim;
 	int Bstrat = 0;
 	Data *data = NULL;
-	int UBRelax;
+	rl relax;
 
-	BnBRL(Data& data_, int modeBnB, int UBRelax);
+	BnBRL(Data& data_, int modeBnB, double heuristic);
 
 	void updateNode(Node *node);
 

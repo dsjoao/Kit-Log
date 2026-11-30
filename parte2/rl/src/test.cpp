@@ -2,7 +2,7 @@
 #include "Data.hpp"
 #include <vector>
 
-int main(int args, char** argv)
+int maina(int args, char** argv)
 {
 
 	Data data(args, argv[1]);

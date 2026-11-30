@@ -1,25 +1,43 @@
 #pragma once
 #include "Kruskal.hpp"
 #include "Data.hpp"
+#include <map>
+#include <utility>
 #include <vector>
+
+
+struct closestPoints
+{
+    double minDist;
+    std::pair<int, int> points;
+};
+
+struct dualLag
+{
+    double objVal;
+    vii tree;
+};
 
 
 class rl
 {
-	public:
 
-		std::vector<int> penalizers;
 		Data *data;
-		double fi;
-		double epsilon = 1;
-		double maxEpsilon = 1e-5;
-		int iter = 0;
-		int maxIter = 30;
+		int dim;
 		int heuristic;
 		std::vector<std::vector<double>> cost;
+		closestPoints p;
+
+		dualLag solveMST(std::vector<double> &lambda);
+
+public:
+
+
+        std::map<int, std::vector<int>> degrees;
 
 		rl(int heuristic, Data &data);
+		rl();
 
-	std::vector<std::vector<double>> getOpt1tree();
+		double getLB(double **cost_);
 
 };
