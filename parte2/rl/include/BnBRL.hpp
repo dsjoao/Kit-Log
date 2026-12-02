@@ -14,7 +14,6 @@ struct Node
 		std::vector<double> lambda;
 		std::vector<int> degrees;
 		std::map<int, std::vector<int>> connections;
-		int highestDegree;
 
 
 		double LB;
@@ -22,6 +21,11 @@ struct Node
 		bool feasible;
 
 		bool operator<(const Node &node) const;
+
+		Node(std::vector<double> lambda)
+		{
+		    this->lambda = lambda;
+		}
 	};
 
 

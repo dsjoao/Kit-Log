@@ -7,32 +7,27 @@
 
 void BnBRL::makeOneTree(std::vector<pair<int, int>> mst, Node *node, double &objVal)
 {
-    std::map<int, int> degrees;
-    node->highestDegree = {0};
-    node->degrees = {};
-
     std::pair<std::pair<int, int>, double> lowestDistAndIdxs = {{0,0},9999999};
+
 
     for (size_t i = 0; i < mst.size() - 1; i++)
     {
-        if(this->data->getDistance(mst[i].first, mst[i].second) < lowestDistAndIdxs.second)
-            lowestDistAndIdxs = {{mst[i].first, mst[i].second}, this->data->getDistance(mst[i].first, mst[i].second)};
+       node->connections[mst[i].first].push_back(mst[i].second);
+       node->connections[mst[i].second].push_back(mst[i].second);
 
-
-        node->connections[mst[i].first].push_back(mst[i].second);
-        node->connections[mst[i].second].push_back(mst[i].first);
-
-        degrees[mst[i].first]++;
-        degrees[mst[i].second]++;
-        if(node->highestDegree < degrees[mst[i].first])
-            node->highestDegree = degrees[mst[i].first];
-        if(node->highestDegree < degrees[mst[i].second])
-            node->highestDegree = degrees[mst[i].second];
+       if (mst[i].first < lowestDistAndIdxs.second)
+       {
+           lowestDistAndIdxs.second = this->data->getDistance(mst[i].first, mst[i].second);
+           lowestDistAndIdxs.first.first = mst[i].first;
+           lowestDistAndIdxs.first.second = mst[i].second;
+       }
 
     }
 
     for (size_t i = 0; i < this->dim; i++)
-        node->degrees.push_back(degrees[i]);
+    {
+        node->degrees.push_back(node->connections[i].size());
+    }
 
     objVal += data->getDistance(lowestDistAndIdxs.first.first, 1) + data->getDistance(lowestDistAndIdxs.first.second, 1);
 }
@@ -48,13 +43,14 @@ double BnBRL::rl(Node *node, std::vector<std::vector<double>> &cost)
     double fi;
 
     // talvez de pra tirar esse loop e botar em update node
-    for (size_t i = 0; i < this->dim; i++)
-        for (size_t j = 0; j < this->dim; j++)
-            cost[i][j] = -currLambda[i] - currLambda[j];
+    for (size_t i = 0; i < this->dim - 1; i++)
+        for (size_t j = 0; j < this->dim - 1; j++)
+            this->cost[i][j] -=  +currLambda[i] +currLambda[j];
 
-    double bestX = 9999999999;
+
+    double bestX = -9999999999;
     Kruskal kruskal(cost);
-    while (it > maxIt && std::all_of(node->degrees.begin(), node->degrees.end(), [](int x) { return x != 2; }))
+    while (epsilon > minEpsilon && std::any_of(node->degrees.begin(), node->degrees.end(), [](int x) { return x != 2; }))
     {
         auto x = kruskal.MST(this->dim);
         auto s = kruskal.getEdges();
@@ -82,7 +78,7 @@ double BnBRL::rl(Node *node, std::vector<std::vector<double>> &cost)
 
         fi = epsilon * (this->heuristic - x) * ssum;
 
-        for (int i = 0; i < this->dim; i++)
+        for (int i = 0; i < this->dim - 1; i++)
             currLambda[i] += fi * (2 - node->degrees[i]);
 
     }
