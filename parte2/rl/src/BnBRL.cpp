@@ -1,7 +1,6 @@
 #include "BnBRL.hpp"
 #include <cassert>
 #include <cstring>
-#include <iostream>
 #include <queue>
 #include <stack>
 #include <vector>
@@ -18,35 +17,23 @@ BnBRL::BnBRL(Data& data_, int modeBnB, int heuristic) {
 
   this->cost = std::vector<std::vector<double>>(this->dim - 1, std::vector<double>(this->dim - 1));
 
-
-  for (int i = 0; i < this->dim - 1; i++)
-    for (int j = 0; j < this->dim - 1; j++)
-      this->cost[i][j] = data->getDistance(i + 2, j + 2);
-
   this->Bstrat = modeBnB;
 
 }
 
-
 void BnBRL::updateNode(Node *node) {
 
-    for (int i = 0; i < this->dim - 1; i++)
-      for (int j = 0; j < this->dim - 1; j++)
-        this->cost[i][j] = data->getDistance(i + 2, j + 2);
-
-  for (auto &var : node->excluded_arcs)
-      this->cost[var.first - 1][var.second - 1] = 99999999;
-
+	if (node->lambda.empty())
+      node->lambda = std::vector<double>(this->dim, 0);
 
   node->LB = rl(node, cost);
 
   node->choosen  = getChoosen(node);
   node->feasible = isFeasible(node);
 
-
 }
 
-int BnBRL::solve()
+double BnBRL::solve()
 {
   if (this->Bstrat == 0)
   {
@@ -68,9 +55,9 @@ int BnBRL::solve()
 
 }
 
-int BnBRL::solve(std::queue<Node> &tree) {
-  std::vector<double> initLamb(this->dim - 1 ,0);
-  Node root(initLamb);
+
+double BnBRL::solve(std::queue<Node> &tree) {
+  Node root;
   updateNode(&root);
 
   tree.push(root);
@@ -89,33 +76,34 @@ int BnBRL::solve(std::queue<Node> &tree) {
       continue;
     }
 
-    for (size_t i = 0; i < node.connections[node.choosen].size() - 1; i++) {
-        Node n = node;
-        n.excluded_arcs = node.excluded_arcs;
+    auto adj = getAdjList(&node);
+      for (size_t i = 0; i < adj[node.choosen].size(); i++) {
+          Node n = node;
+          n.excluded_arcs = node.excluded_arcs;
 
 
 
-      std::pair<int, int> excluded_arcs = {
-          node.choosen,
-          node.connections[node.choosen][i]};
+        std::pair<int, int> excluded_arcs = {
+            node.choosen,
+            adj[node.choosen][i]};
 
-      n.excluded_arcs.push_back(excluded_arcs);
-      updateNode(&n);
+        n.excluded_arcs.push_back(excluded_arcs);
+        updateNode(&n);
 
-      if (n.LB <= UP)
-      {
-        tree.push(n);
+        if (n.LB <= UP)
+        {
+          tree.push(n);
+        }
       }
     }
+
+    return UP;
   }
 
-  return UP;
-}
-
-int BnBRL::solve(std::stack<Node> &tree)
+double BnBRL::solve(std::stack<Node> &tree)
 {
-  std::vector<double> initLamb(this->dim,0);
-  Node root(initLamb);
+
+  Node root;
 
   updateNode(&root);
 
@@ -140,30 +128,35 @@ int BnBRL::solve(std::stack<Node> &tree)
       continue;
     }
 
+    	auto adj = getAdjList(&node);
+      for (size_t i = 0; i < adj[node.choosen].size(); i++) {
+          Node n = node;
+          n.excluded_arcs = node.excluded_arcs;
 
-    for (size_t i = 0; i < node.connections[node.choosen].size() - 1; i++) {
-        Node n = node;
-        n.excluded_arcs = node.excluded_arcs;
 
-      std::pair<int, int> excluded_arcs = {
-          node.choosen,
-          node.connections[node.choosen][i]};
 
-      n.excluded_arcs.push_back(excluded_arcs);
-      updateNode(&n);
+        std::pair<int, int> excluded_arcs = {
+            node.choosen,
+            adj[node.choosen][i]};
 
-      if (n.LB <= UP)
-        tree.push(n);
+        n.excluded_arcs.push_back(excluded_arcs);
+        updateNode(&n);
+
+        if (n.LB <= UP)
+        {
+          tree.push(n);
+        }
+      }
     }
+
+    return UP;
   }
-  return UP;
-}
 
 
-int BnBRL::solve(std::priority_queue<Node> &tree) {
+double BnBRL::solve(std::priority_queue<Node> &tree) {
 
-  std::vector<double> initLamb(this->dim,0);
-  Node root(initLamb);
+
+  Node root;
   updateNode(&root);
 
   tree.push(root);
@@ -181,52 +174,26 @@ int BnBRL::solve(std::priority_queue<Node> &tree) {
       continue;
     }
 
-    for (size_t i = 0; i < node.connections[node.choosen].size() - 1; i++) {
-        Node n = node;
-        n.excluded_arcs = node.excluded_arcs;
+    	auto adj = getAdjList(&node);
+      for (size_t i = 0; i < adj[node.choosen].size(); i++) {
+          Node n = node;
+          n.excluded_arcs = node.excluded_arcs;
 
-      std::pair<int, int> excluded_arcs = {
-          node.choosen,
-          node.connections[node.choosen][i]};
 
-      n.excluded_arcs.push_back(excluded_arcs);
-      updateNode(&n);
 
-      if (n.LB <= UP)
-        tree.push(n);
-    }
-  }
+        std::pair<int, int> excluded_arcs = {
+            node.choosen,
+            adj[node.choosen][i]};
 
-  return UP;
-}
+        n.excluded_arcs.push_back(excluded_arcs);
+        updateNode(&n);
 
-int BnBRL::getChoosen(Node *node)
-{
-    int choosen = 0;
-    int maxDegree = -999999999;
-    for (size_t i = 0; i < this->dim; i++)
-    {
-        if(node->degrees[i] > maxDegree)
+        if (n.LB <= UP)
         {
-            choosen = i;
-            maxDegree = node->degrees[i];
+          tree.push(n);
         }
+      }
     }
 
-    return choosen;
-}
-
-bool BnBRL::isFeasible(Node *node)
-{
-
-    for (size_t i = 0; i < this->dim; i++)
-        if(node->degrees[i] != 2) return false;
-
-    return true;
-}
-
-
-bool Node::operator<(const Node &node) const
-{
-    return this->LB > node.LB;
-}
+    return UP;
+  }

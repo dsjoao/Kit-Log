@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Data.hpp"
-#include <map>
 #include <queue>
 #include <stack>
 #include <utility>
@@ -12,20 +11,13 @@ struct Node
 	{
 		std::vector<std::pair<int, int>> excluded_arcs;
 		std::vector<double> lambda;
-		std::vector<int> degrees;
-		std::map<int, std::vector<int>> connections;
-
+		std::vector<std::vector<int>> oneTree;
 
 		double LB;
 		int choosen;
 		bool feasible;
 
 		bool operator<(const Node &node) const;
-
-		Node(std::vector<double> lambda)
-		{
-		    this->lambda = lambda;
-		}
 	};
 
 
@@ -46,10 +38,10 @@ class BnBRL
 
 	void updateNode(Node *node);
 
-	int solve();
-	int solve(std::priority_queue<Node> &tree);
-	int solve(std::stack<Node> &tree);
-	int solve(std::queue<Node> &tree);
+	double solve();
+	double solve(std::priority_queue<Node> &tree);
+	double solve(std::stack<Node> &tree);
+	double solve(std::queue<Node> &tree);
 
 	std::vector<std::vector<int>> getAdjList(Node *node);
 	int getChoosen(Node *node);
@@ -57,5 +49,7 @@ class BnBRL
 
 	double rl(Node *node, std::vector<std::vector<double>> &cost);
 
-	void makeOneTree(std::vector<pair<int, int>> mst, Node *node, double &objVal);
+	std::vector<std::vector<int>> makeOneTree(std::vector<pair<int, int>> mst, Node *node, double &objVal, std::vector<double> &lambda);
+
+
 };
