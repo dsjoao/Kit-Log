@@ -15,6 +15,5 @@ add_executable(rl_run
 
 target_include_directories(rl_run PRIVATE include)
 target_compile_options(rl_run PRIVATE
--g
--O0
+-O3
 )
