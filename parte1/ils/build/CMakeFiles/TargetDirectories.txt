@@ -1,0 +1,3 @@
+/home/dsjoao/Projects/Kit-Log/parte1/ils/build/CMakeFiles/tsp_run.dir
+/home/dsjoao/Projects/Kit-Log/parte1/ils/build/CMakeFiles/edit_cache.dir
+/home/dsjoao/Projects/Kit-Log/parte1/ils/build/CMakeFiles/rebuild_cache.dir

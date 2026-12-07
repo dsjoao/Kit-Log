@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
 
    Path opt = ils.solve(MaxIter, MaxIterILS);
 
-   std::cout << "Soulucao encontrada:\n";
+   std::cout << "Solucao encontrada:\n";
    ils.show(opt);
 
 
