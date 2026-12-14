@@ -1,3 +1,0 @@
-/home/dsjoao/Projects/Kit-Log/parte2/BnC/build/CMakeFiles/BnC_run.dir
-/home/dsjoao/Projects/Kit-Log/parte2/BnC/build/CMakeFiles/edit_cache.dir
-/home/dsjoao/Projects/Kit-Log/parte2/BnC/build/CMakeFiles/rebuild_cache.dir
